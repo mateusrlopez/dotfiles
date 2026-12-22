@@ -23,3 +23,6 @@ source /usr/share/zsh/plugins/zsh-autocomplete/zsh-autocomplete.plugin.zsh
 . $ASDF_DATA_DIR/plugins/golang/set-env.zsh
 
 eval "$(starship init zsh)"
+
+source <(fzf --zsh)
+eval "$(zoxide init zsh)"
