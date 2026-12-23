@@ -129,7 +129,7 @@ rule("fix-xwayland-drags",
     { no_focus = true })
 rule("firefox-ws", { class = "firefox" }, { workspace = "2" })
 rule("firefox-float", { class = "firefox", float = true }, { size = { "monitor_w * 0.6", "monitor_h * 0.6" } })
-rule("thunderbird-ws", { class = "thunderbird" }, { workspace = "3" })
+rule("orca-ws", { class = "orca-ide" }, { workspace = "3" })
 rule("bleachbit-ws", { class = "org.bleachbit.BleachBit" }, { workspace = "4" })
 rule("thunar-ws", { class = "thunar" }, { workspace = "4" })
 rule("swayimg-ws", { class = "^(swayimg_[0-9]+)$" }, { workspace = "5" })
