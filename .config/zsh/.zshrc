@@ -15,6 +15,9 @@ fpath=($ASDF_DATA_DIR/completions $fpath)
 autoload -Uz compinit
 compinit -d "$HOME/.cache/zsh/zcompdump"
 
+# zsh-autocomplete stores recent dirs here but does not create the folder
+[[ -d $XDG_DATA_HOME/zsh ]] || mkdir -p "$XDG_DATA_HOME/zsh"
+
 source $HOME/.config/zsh/plugins/catppuccin_mocha-zsh-syntax-highlighting.zsh
 source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
