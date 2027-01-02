@@ -1,4 +1,3 @@
--- Catppuccin Mocha
 local blue     = "rgb(89b4fa)"
 local surface2 = "rgb(585b70)"
 
@@ -21,7 +20,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("swayosd-server")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
-    hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme 'catpuccin-mocha-blue-standard+default'")
+    hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme 'catppuccin-mocha-blue-standard+default'")
 end)
 
 hl.env("XCURSOR_SIZE", "18")
@@ -74,7 +73,6 @@ anim("workspaces", 5, "overshot")
 anim("workspacesIn", 5, "winIn", "slide")
 anim("workspacesOut", 5, "winOut", "slide")
 
--- Teclado Aula75 (dongle 2.4G)
 hl.device({ name = "compx-2.4g-wireless-receiver", kb_layout = "us", kb_variant = "" })
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
@@ -127,9 +125,33 @@ rule("suppress-maximize", { class = ".*" }, { suppress_event = "maximize" })
 rule("fix-xwayland-drags",
     { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
     { no_focus = true })
-rule("firefox-ws", { class = "firefox" }, { workspace = "2" })
+-- Toolbox reposiciona a própria janela depois de abrir, então movemos logo em seguida
+hl.on("window.open", function(w)
+    if w.class ~= "jetbrains-toolbox" then return end
+    local selector = "address:" .. w.address
+    hl.timer(function()
+        local win = hl.get_window(selector)
+        if win then
+            -- encostado à direita, com 8px de margem
+            local mon = win.monitor
+            local x = math.floor(mon.position.x + mon.width / mon.scale - win.size.x - 8)
+            hl.dispatch(hl.dsp.window.move({ x = x, y = mon.position.y + 42, window = selector }))
+        end
+    end, { timeout = 50, type = "oneshot" })
+end)
+-- Workspaces por aplicação
+local workspaces = {
+    { "1", "kitty" },
+    { "2", "firefox" },
+    { "3", "orca-ide" },
+    { "4", "jetbrains-(idea|webstorm|pycharm|goland|clion|rustrover|datagrip|dataspell|rider|phpstorm|rubymine|studio).*" },
+    { "5", "org\\.mozilla\\.Thunderbird|thunderbird|[Tt]hunar|org\\.bleachbit\\.BleachBit" },
+}
+local known = { "jetbrains-toolbox" }
+for _, item in ipairs(workspaces) do
+    rule("ws-" .. item[1], { class = "^(" .. item[2] .. ")$" }, { workspace = item[1] })
+    table.insert(known, item[2])
+end
+-- o resto vai para o 6 (janelas flutuantes, como diálogos, ficam onde abriram)
+rule("ws-others", { class = "negative:^(" .. table.concat(known, "|") .. ")$", float = false }, { workspace = "6" })
 rule("firefox-float", { class = "firefox", float = true }, { size = { "monitor_w * 0.6", "monitor_h * 0.6" } })
-rule("orca-ws", { class = "orca-ide" }, { workspace = "3" })
-rule("bleachbit-ws", { class = "org.bleachbit.BleachBit" }, { workspace = "4" })
-rule("thunar-ws", { class = "thunar" }, { workspace = "4" })
-rule("swayimg-ws", { class = "^(swayimg_[0-9]+)$" }, { workspace = "5" })
